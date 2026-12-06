@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>抽選科目登録</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e6f5ff;--fg:#12324a;--card:#fff;--mut:#527a96;--ac:#1e9bdc;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d2233;--fg:#e8f6ff;--card:#17344b;--mut:#9cc3dc;--ac:#4cc3ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:"Hiragino Sans","Noto Sans JP",sans-serif;min-height:100vh}
+.pg{display:none;max-width:560px;margin:0 auto;padding:20px 16px 40px}.pg.on{display:block}
+h1{font-size:24px;margin:8px 0}h2{font-size:18px}.note{font-size:12px;color:var(--mut);margin:10px 0}
+select,button{font:inherit}select{width:100%;padding:12px;border-radius:10px;border:2px solid var(--ac);background:var(--card);color:var(--fg)}
+.btn{display:block;width:100%;padding:14px;margin:10px 0;border:0;border-radius:12px;background:var(--ac);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+.btn.sub{background:var(--card);color:var(--fg);border:2px solid var(--ac)}.btn:disabled{opacity:.4}
+.sj{background:var(--card);border-radius:12px;padding:14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;border-left:6px solid var(--c,#999)}
+.tag{font-weight:800;color:#fff;background:var(--c);padding:2px 10px;border-radius:99px;font-size:13px}
+.N{--c:#8a8fa3}.R{--c:#2f9e5b}.SR{--c:#2b7fff}.SSR{--c:#b04bff}.UR{--c:#ff8a00}.LR{--c:#ff2d87}
+.lose{opacity:.55;border-left-color:#999}.lose .tag{background:#999}
+/* gacha */
+.mach{position:relative;width:240px;height:300px;margin:10px auto}
+.dome{position:absolute;inset:0 10px 110px;border-radius:50% 50% 12px 12px;background:rgba(150,170,255,.25);border:4px solid var(--ac);overflow:hidden}
+.cap{position:absolute;width:44px;height:44px;border-radius:50%;background:linear-gradient(180deg,var(--c) 50%,#fff 50%);border:2px solid #0003;animation:bn 1s ease-in-out infinite alternate}
+@keyframes bn{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),-40px) rotate(180deg)}}
+.body{position:absolute;left:0;right:0;bottom:0;height:130px;background:var(--ac);border-radius:16px;display:flex;align-items:center;justify-content:center}
+.knob{width:70px;height:70px;border-radius:50%;background:#fff;border:6px solid #ffd54a;animation:sp 1.2s linear infinite;display:flex;align-items:center;justify-content:center;font-size:30px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mach.go{animation:sh .15s infinite}@keyframes sh{50%{transform:translateX(4px)}}
+.bar{height:12px;background:var(--card);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4cc3ff,#1e6fdc);transition:width .3s}
+.drop{display:flex;gap:8px;justify-content:center;margin:12px 0;min-height:44px}.drop .cap{position:static;animation:pop .4s}
+@keyframes pop{from{transform:translateY(-60px) scale(.2)}}
+/* result */
+#fx{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0c0a1fe6;color:#fff;text-align:center;padding:20px}
+#fx.on{display:flex}#cv{position:fixed;inset:0;z-index:10;pointer-events:none;width:100%;height:100%}
+.big{font-size:110px;font-weight:900;line-height:1;text-shadow:0 0 30px var(--ac);animation:zm .6s}
+@keyframes zm{from{transform:scale(3);opacity:0}}
+.rar{font-size:72px;font-weight:900;letter-spacing:4px;background:linear-gradient(90deg,var(--c),#fff,var(--c));background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:zm .5s,sh2 1.2s linear infinite}
+@keyframes sh2{to{background-position:-200%}}
+.LR .rar{background-image:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta,red)}
+.sjn{font-size:26px;font-weight:800;margin:14px 0;animation:zm .6s}
+.flash{position:fixed;inset:0;z-index:11;background:#fff;opacity:0;pointer-events:none}.flash.f{animation:fl .6s}@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.shake{animation:sk .5s}@keyframes sk{20%{transform:translate(-12px,6px)}40%{transform:translate(10px,-8px)}60%{transform:translate(-8px,-4px)}80%{transform:translate(6px,6px)}}
+.sm{font-size:13px;opacity:.8;margin-top:24px}
+.warn{background:#ff2d8718;border:2px dashed #ff2d87;padding:12px;border-radius:10px;font-weight:700;text-align:center;margin:14px 0}
+</style></head><body>
+<div id="p1" class="pg on"><h1>🎓 抽選科目登録</h1>
+<p class="note">※ 科目はすべて実際の科目とは無関係です。</p>
+<h2>① 分野を選ぶ</h2><select id="area"><option value="">— 分野を選択 —</option></select>
+<div id="rec"></div>
+<button class="btn sub" id="reset" disabled>🔁 おすすめをリセット</button>
+<button class="btn" id="go" disabled>この科目で抽選を申し込む</button></div>
+
+<div id="p2" class="pg"><h1>🎰 抽選中…</h1><p class="note">運命のガチャが回っています。申込科目:5</p>
+<div class="mach go" id="mach"><div class="dome" id="dome"></div><div class="body"><div class="knob">🎓</div></div></div>
+<div class="drop" id="drop"></div><div class="bar"><i id="bar"></i></div></div>
+
+<div id="p4" class="pg"><h1>📋 抽選結果</h1><div id="sum" style="font-size:20px;font-weight:800;margin:8px 0"></div><div id="list"></div>
+<div class="warn">⚠ 学生生活にやり直しはききません</div>
+<button class="btn sub" id="again">それでも再抽選する</button><button class="btn sub" id="top">最初に戻る</button></div>
+
+<div id="fx"></div><canvas id="cv"></canvas><div class="flash" id="fl"></div>
+<script>
+const DATA={"法": [["現代社会と倫理観", "SR"], ["民俗学の現代", "N"], ["世界法律史", "SR"], ["情熱マネジメント論", "SR"], ["無人島から考える社会のしくみ", "UR"], ["データで読む社会", "SR"], ["情報リテラシー実践", "N"], ["現代思想の冒険", "SSR"], ["ボディーランゲージ入門", "SR"], ["日本史探究", "N"], ["生きるための哲学", "SSR"], ["正義と悪の哲学", "SSR"], ["古代文化と現代文化", "SR"], ["映画の中の社会学", "SR"], ["フィールドワーク実践講義", "N"], ["IF歴史学", "UR"], ["表現の自由論", "SSR"], ["国際協力入門", "N"], ["SNS時代の情報社会", "SR"], ["総合表現デザインアーツ", "LR"]], "産業社会": [["ファッションと自己表現", "SR"], ["キャラクター論", "SR"], ["ゲーム入門", "N"], ["日常生活のネット用語", "N"], ["ネットミーム学", "SR"], ["SNS時代の情報社会", "SR"], ["祭りと地域社会", "N"], ["民俗学の現代", "N"], ["情熱マネジメント論", "SR"], ["無人島から考える社会のしくみ", "UR"], ["データで読む社会", "SR"], ["伝統工芸", "SR"], ["映画論", "SR"], ["クリエイティブデザイン文化史", "SR"], ["古代文化と現代文化", "SR"], ["映画の中の社会学", "SR"], ["建築と文化", "SR"], ["カフェと文化", "N"], ["パンとコミュニティ", "SR"], ["総合表現デザインアーツ", "LR"]], "国際": [["ファンタジー文化史", "UR"], ["祭りと地域社会", "N"], ["民俗学の現代", "N"], ["世界法律史", "SR"], ["世界文学概論", "N"], ["現代思想の冒険", "SSR"], ["ボディーランゲージ入門", "SR"], ["英語コミュニケーション", "N"], ["美術史探究", "SR"], ["日本史探究", "N"], ["あたらしい考古学", "SSR"], ["古代文化と現代文化", "SR"], ["フィールドワーク実践講義", "N"], ["宇宙観の形成", "SSR"], ["IF歴史学", "UR"], ["失われた都市と文明", "UR"], ["国際協力入門", "N"], ["言語化入門", "SR"], ["SNS時代の情報社会", "SR"], ["総合表現デザインアーツ", "LR"]], "文学": [["妖怪学入門", "UR"], ["オカルト文化論", "SR"], ["アニメ文化論", "N"], ["魔術入門講義", "UR"], ["ファンタジー文化史", "UR"], ["笑いとコミュニケーション", "SR"], ["アカデミック思考概論", "N"], ["日常生活のネット用語", "N"], ["ネットミーム学", "SR"], ["世界文学概論", "N"], ["現代思想の冒険", "SSR"], ["近現代文学入門", "N"], ["美術史探究", "SR"], ["日本史探究", "N"], ["生きるための哲学", "SSR"], ["正義と悪の哲学", "SSR"], ["古代文化と現代文化", "SR"], ["IF歴史学", "UR"], ["言語化入門", "SR"], ["総合表現デザインアーツ", "LR"]], "経営": [["ファッションと自己表現", "SR"], ["ゲーム入門", "N"], ["幸福論", "N"], ["笑いとコミュニケーション", "SR"], ["アカデミック思考概論", "N"], ["人間関係基礎講義", "SR"], ["SNS時代の情報社会", "SR"], ["アクロバティック経済学", "SSR"], ["祭りと地域社会", "N"], ["情熱マネジメント論", "SR"], ["無人島から考える社会のしくみ", "UR"], ["データで読む社会", "SR"], ["地理学デジタル技術入門", "SR"], ["情報リテラシー実践", "N"], ["伝統工芸", "SR"], ["クリエイティブデザイン文化史", "SR"], ["カフェと文化", "N"], ["パンとコミュニティ", "SR"], ["世界法律史", "SR"], ["総合表現デザインアーツ", "LR"]], "政策科学": [["防災のための地学", "N"], ["SNS時代の情報社会", "SR"], ["現代社会と倫理観", "SR"], ["祭りと地域社会", "N"], ["民俗学の現代", "N"], ["世界法律史", "SR"], ["無人島から考える社会のしくみ", "UR"], ["数字に騙されないための統計学", "SSR"], ["確率と偶然の科学", "SSR"], ["データで読む社会", "SR"], ["AI論", "SSR"], ["地理学デジタル技術入門", "SR"], ["情報リテラシー実践", "N"], ["日本史探究", "N"], ["あたらしい考古学", "SSR"], ["古代文化と現代文化", "SR"], ["フィールドワーク実践講義", "N"], ["表現の自由論", "SSR"], ["国際協力入門", "N"], ["総合表現デザインアーツ", "LR"]], "心理学": [["かわいいの文化論", "R"], ["ファッションと自己表現", "SR"], ["恋愛論", "UR"], ["幸福論", "N"], ["笑いとコミュニケーション", "SR"], ["日常のための心理学", "N"], ["人間関係基礎講義", "SR"], ["オタク心理学入門", "SR"], ["基礎体育(ヨガ)", "N"], ["情熱マネジメント論", "SR"], ["数と美の世界", "SR"], ["ボディーランゲージ入門", "SR"], ["生きるための哲学", "SSR"], ["正義と悪の哲学", "SSR"], ["霊長類としての我々", "SSR"], ["色彩と人間の心理", "SR"], ["映画の中の社会学", "SR"], ["言語化入門", "SR"], ["日常生活のネット用語", "N"], ["総合表現デザインアーツ", "LR"]], "映像": [["キャラクター論", "SR"], ["ゲーム入門", "N"], ["アニメ文化論", "N"], ["ファンタジー文化史", "UR"], ["笑いとコミュニケーション", "SR"], ["ネットミーム学", "SR"], ["SNS時代の情報社会", "SR"], ["UFOとUMA", "UR"], ["伝統工芸", "SR"], ["世界文学概論", "N"], ["近現代文学入門", "N"], ["映画論", "SR"], ["美術史探究", "SR"], ["クリエイティブデザイン文化史", "SR"], ["古代文化と現代文化", "SR"], ["映画の中の社会学", "SR"], ["音楽と科学", "SSR"], ["美学美術史学入門講義", "SSR"], ["パンとコミュニティ", "SR"], ["総合表現デザインアーツ", "LR"]], "デザイン・アート": [["かわいいの文化論", "R"], ["ファッションと自己表現", "SR"], ["キャラクター論", "SR"], ["アニメ文化論", "N"], ["ファンタジー文化史", "UR"], ["数と美の世界", "SR"], ["伝統工芸", "SR"], ["近現代文学入門", "N"], ["映画論", "SR"], ["美術史探究", "SR"], ["クリエイティブデザイン文化史", "SR"], ["色彩と人間の心理", "SR"], ["古代文化と現代文化", "SR"], ["音楽と科学", "SSR"], ["美学美術史学入門講義", "SSR"], ["建築と文化", "SR"], ["カフェと文化", "N"], ["言語化入門", "SR"], ["パンとコミュニティ", "SR"], ["総合表現デザインアーツ", "LR"]], "経済": [["幸福論", "N"], ["アカデミック思考概論", "N"], ["SNS時代の情報社会", "SR"], ["アクロバティック経済学", "SSR"], ["祭りと地域社会", "N"], ["世界法律史", "SR"], ["情熱マネジメント論", "SR"], ["無人島から考える社会のしくみ", "UR"], ["数学的思考入門", "SSR"], ["数字に騙されないための統計学", "SSR"], ["確率と偶然の科学", "SSR"], ["データで読む社会", "SR"], ["AI論", "SSR"], ["地理学デジタル技術入門", "SR"], ["情報リテラシー実践", "N"], ["日本史探究", "N"], ["古代文化と現代文化", "SR"], ["パンとコミュニティ", "SR"], ["国際協力入門", "N"], ["総合表現デザインアーツ", "LR"]], "スポーツと健康": [["恋愛論", "UR"], ["幸福論", "N"], ["笑いとコミュニケーション", "SR"], ["日常のための心理学", "N"], ["人間関係基礎講義", "SR"], ["基礎体育(ヨガ)", "N"], ["基礎体育(カバディ)", "N"], ["情熱マネジメント論", "SR"], ["数学的思考入門", "SSR"], ["数字に騙されないための統計学", "SSR"], ["確率と偶然の科学", "SSR"], ["ボディーランゲージ入門", "SR"], ["猫入門", "N"], ["犬文化論", "N"], ["昆虫の社会", "N"], ["霊長類としての我々", "SSR"], ["生物学入門講義", "N"], ["色彩と人間の心理", "SR"], ["食文化入門講義", "N"], ["総合表現デザインアーツ", "LR"]], "食": [["猫入門", "N"], ["犬文化論", "N"], ["幸福論", "N"], ["笑いとコミュニケーション", "SR"], ["人間関係基礎講義", "SR"], ["祭りと地域社会", "N"], ["民俗学の現代", "N"], ["伝統工芸", "SR"], ["犬文化論", "N"], ["昆虫の社会", "N"], ["菌類入門", "UR"], ["植物のコミュニケーション", "SR"], ["霊長類としての我々", "SSR"], ["生物学入門講義", "N"], ["フィールドワーク実践講義", "N"], ["カフェと文化", "N"], ["食文化入門講義", "N"], ["麺文化論", "N"], ["総合表現デザインアーツ", "LR"]], "情報": [["ゲーム入門", "N"], ["アカデミック思考概論", "N"], ["日常生活のネット用語", "N"], ["オタク心理学入門", "SR"], ["ネットミーム学", "SR"], ["SNS時代の情報社会", "SR"], ["UFOとUMA", "UR"], ["数学的思考入門", "SSR"], ["数字に騙されないための統計学", "SSR"], ["確率と偶然の科学", "SSR"], ["データで読む社会", "SR"], ["AI論", "SSR"], ["地理学デジタル技術入門", "SR"], ["情報リテラシー実践", "N"], ["映画論", "SR"], ["ボディーランゲージ入門", "SR"], ["クリエイティブデザイン文化史", "SR"], ["映画の中の社会学", "SR"], ["言語化入門", "SR"], ["総合表現デザインアーツ", "LR"]], "理工": [["防災のための地学", "N"], ["錬金術基礎講義", "UR"], ["数学的思考入門", "SSR"], ["数と美の世界", "SR"], ["数字に騙されないための統計学", "SSR"], ["確率と偶然の科学", "SSR"], ["データで読む社会", "SR"], ["AI論", "SSR"], ["地理学デジタル技術入門", "SR"], ["昆虫の社会", "N"], ["菌類入門", "UR"], ["深海生物入門", "N"], ["植物のコミュニケーション", "SR"], ["生物学入門講義", "N"], ["音楽と科学", "SSR"], ["建築と文化", "SR"], ["宇宙観の形成", "SSR"], ["失われた都市と文明", "UR"], ["あたらしい考古学", "SSR"], ["総合表現デザインアーツ", "LR"]], "生命科学": [["猫入門", "N"], ["犬文化論", "N"], ["基礎体育(ヨガ)", "N"], ["基礎体育(カバディ)", "N"], ["犬文化論", "N"], ["昆虫の社会", "N"], ["菌類入門", "UR"], ["深海生物入門", "N"], ["植物のコミュニケーション", "SR"], ["霊長類としての我々", "SSR"], ["生物学入門講義", "N"], ["色彩と人間の心理", "SR"], ["音楽と科学", "SSR"], ["フィールドワーク実践講義", "N"], ["食文化入門講義", "N"], ["宇宙観の形成", "SSR"], ["麺文化論", "N"], ["防災のための地学", "N"], ["総合表現デザインアーツ", "LR"]], "薬学・医療": [["猫入門", "N"], ["犬文化論", "N"], ["恋愛論", "UR"], ["幸福論", "N"], ["日常のための心理学", "N"], ["人間関係基礎講義", "SR"], ["基礎体育(ヨガ)", "N"], ["基礎体育(カバディ)", "N"], ["数字に騙されないための統計学", "SSR"], ["確率と偶然の科学", "SSR"], ["ボディーランゲージ入門", "SR"], ["犬文化論", "N"], ["昆虫の社会", "N"], ["菌類入門", "UR"], ["深海生物入門", "N"], ["霊長類としての我々", "SSR"], ["生物学入門講義", "N"], ["色彩と人間の心理", "SR"], ["総合表現デザインアーツ", "LR"]]};
+const ORD=['N','R','SR','SSR','UR','LR'],P={N:.85,R:.7,SR:.5,SSR:.3,UR:.15,LR:.05};
+const $=i=>document.getElementById(i),sleep=t=>new Promise(r=>setTimeout(r,t));
+const COL={N:'#8a8fa3',R:'#2f9e5b',SR:'#2b7fff',SSR:'#b04bff',UR:'#ff8a00',LR:'#ff2d87'};
+const LR='総合表現デザインアーツ';let picks=[],res=[];
+const show=n=>{document.querySelectorAll('.pg').forEach(e=>e.classList.remove('on'));$(n).classList.add('on');scrollTo(0,0)};
+Object.keys(DATA).forEach(a=>$('area').add(new Option(a,a)));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function rec(){const a=$('area').value;if(!a)return;const L=DATA[a],lr=L.find(s=>s[0]===LR)||[LR,'LR'];
+ picks=[lr,...shuf(L.filter(s=>s[0]!==LR)).slice(0,4)];
+ $('rec').innerHTML='<h2>② おすすめ科目</h2>'+picks.map(s=>`<div class="sj"><b>${s[0]}</b></div>`).join('');
+ $('reset').disabled=$('go').disabled=false}
+$('area').onchange=rec;$('reset').onclick=rec;
+// audio
+let ac;const beep=(f,d=.12,t='square')=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.06;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+// particles
+const cv=$('cv'),cx=cv.getContext('2d');let ps=[],run=false;
+function burst(n,rainbow,c){cv.width=innerWidth;cv.height=innerHeight;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=4+Math.random()*12;ps.push({x:innerWidth/2,y:innerHeight/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,l:80+Math.random()*50,c:rainbow?`hsl(${Math.random()*360},100%,60%)`:c,s:4+Math.random()*7})}
+ if(!run){run=true;(function f(){cx.clearRect(0,0,cv.width,cv.height);ps=ps.filter(p=>p.l-->0);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;cx.globalAlpha=Math.min(1,p.l/30);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s)});ps.length?requestAnimationFrame(f):run=false})()}}
+const flash=()=>{const f=$('fl');f.classList.remove('f');void f.offsetWidth;f.classList.add('f')};
+// draw
+function draw(){show('p2');$('drop').innerHTML='';$('bar').style.width='0';
+ $('dome').innerHTML=picks.map((s,i)=>`<div class="cap" style="--c:${COL[s[1]]};--x:${(i-2)*28}px;left:${20+i*36}px;top:${60+(i%2)*30}px;animation-delay:-${i*.2}s"></div>`).join('');
+ res=picks.map(s=>({n:s[0],r:s[1],w:Math.random()<P[s[1]]}));
+ (async()=>{for(let i=0;i<5;i++){await sleep(900);beep(300+i*120,.2,'triangle');$('bar').style.width=(i+1)*20+'%';
+  $('drop').insertAdjacentHTML('beforeend',`<div class="cap" style="--c:${COL[picks[i][1]]}"></div>`)}
+  await sleep(700);reveal()})()}
+$('go').onclick=draw;$('again').onclick=draw;$('top').onclick=()=>show('p1');
+// reveal
+async function reveal(){const fx=$('fx'),W=res.filter(r=>r.w),n=W.length;fx.className='on';
+ fx.innerHTML='<div class="sjn">抽選結果は…</div>';beep(200,.4,'sawtooth');await sleep(1400);
+ // count roll
+ fx.innerHTML='<div class="sm" style="margin:0 0 8px">受講登録数</div><div class="big" id="cn">0</div>';
+ for(let i=0;i<14;i++){$('cn').textContent=Math.random()*6|0;beep(400+i*30,.06);await sleep(90+i*14)}
+ $('cn').textContent=n;fx.classList.add('shake');beep(n?880:110,.5,n?'square':'sawtooth');
+ if(n){flash();burst(40+n*30,n==5,'#ffd54a')}
+ fx.insertAdjacentHTML('beforeend',n?`<div class="sjn">${n} 科目 登録確定！</div>`:'<div class="sjn" style="color:#9aa">…全落ち。</div>');
+ if(!n){fx.insertAdjacentHTML('beforeend','<div style="font-size:60px;font-weight:900;color:#ff5a6e">全 落 ち</div>')}
+ await sleep(2200);
+ for(const r of W.sort((a,b)=>ORD.indexOf(a.r)-ORD.indexOf(b.r))){const k=ORD.indexOf(r.r);
+  fx.className='on '+r.r;fx.style.setProperty('--c',COL[r.r]);
+  fx.innerHTML=`<div class="sm" style="margin:0">当選！</div><div class="rar">${r.r}</div><div class="sjn">${r.n}</div>`;
+  for(let i=0;i<=k;i++){beep(500+i*150+k*50,.2);await sleep(110)}
+  if(k>=2){flash();burst(30*k*k,r.r=='LR',COL[r.r])}
+  if(k>=3){fx.classList.add('shake');burst(100,false,'#fff')}
+  if(k>=4){await sleep(500);flash();burst(200,r.r=='LR',COL[r.r])}
+  if(r.r=='LR'){for(let i=0;i<4;i++){await sleep(350);flash();burst(150,true);beep(700+i*200,.3,'sawtooth')}}
+  await sleep(1300+k*350)}
+ fx.className='';fx.style.display='none';fx.classList.remove('on');list()}
+function list(){$('fx').removeAttribute('style');const n=res.filter(r=>r.w).length;
+ $('sum').textContent=n?`🎉 ${n} / 5 科目 当選`:'😇 全落ち（0 / 5）';
+ $('list').innerHTML=res.map(r=>`<div class="sj ${r.r} ${r.w?'':'lose'}"><span><span class="tag">${r.r}</span> <b>${r.n}</b></span><b>${r.w?'当選':'落選'}</b></div>`).join('');show('p4')}
+</script></body></html>
